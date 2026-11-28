@@ -1,0 +1,92 @@
+/* Phase lock box interactive demo (phaselock.html / phaselock-cn.html).
+   Inline animated connection diagram + full demo in a <dialog>. Logic: script/phaselock-demo.js.
+   Everything is scoped under .pl-root so it can't leak into the rest of the page. */
+.pl-root {
+    --pl-ink: #1d1d1f; --pl-sub: #6e6e73; --pl-bg: #f5f5f7; --pl-card: #ffffff; --pl-line: #d2d2d7;
+    --pl-accent: #0071e3; --pump: #34a853; --probe: #ff9f0a; --sig: #af52de; --bad: #ff3b30; --ok: #34c759;
+    --ink: var(--pl-ink); --sub: var(--pl-sub); --bg: var(--pl-bg); --card: var(--pl-card); --line: var(--pl-line);
+    --wire: #a1a1a6; --elec: #0071e3; --optband: #fff7ec; --eleband: #eef5ff; --accent: #0071e3;
+    --pl-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Inter, Arial,
+               "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --pl-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-family: var(--pl-font);
+    color: var(--pl-ink);
+}
+.pl-root *, .pl-root *::before, .pl-root *::after { box-sizing: border-box; }
+
+/* ---------- inline figure (replaces the static diagram image) ---------- */
+.pl-figure { margin: 40px 0 24px; background: var(--pl-card); border-radius: 18px; padding: 16px 16px 12px; }
+.pl-figure-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.pl-eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--pl-accent); }
+.pl-figcap { color: var(--pl-sub); font-size: 14px; margin-top: 8px; line-height: 1.5; }
+
+/* ---------- buttons & controls ---------- */
+.pl-root .pl-btn {
+    font: inherit; font-size: 14px; line-height: 1.2; border: 1px solid var(--pl-line); background: var(--pl-card);
+    color: var(--pl-ink); border-radius: 980px; padding: 7px 14px; cursor: pointer; white-space: nowrap;
+}
+.pl-root .pl-btn:hover { border-color: var(--pl-accent); }
+.pl-root .pl-btn.pl-primary { background: var(--pl-accent); border-color: var(--pl-accent); color: #fff; }
+.pl-root .pl-btn.on { background: var(--pl-ink); border-color: var(--pl-ink); color: #fff; }
+.pl-root .pl-btn:focus-visible, .pl-root .stage:focus-visible, .pl-root select:focus-visible { outline: 2px solid var(--pl-accent); outline-offset: 2px; }
+.pl-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.pl-controls label { font-size: 13px; color: var(--pl-sub); display: flex; align-items: center; gap: 6px; }
+.pl-root select { font: inherit; font-size: 13px; border-radius: 8px; border: 1px solid var(--pl-line); background: var(--pl-card); color: var(--pl-ink); padding: 4px 6px; }
+
+/* ---------- dialog ---------- */
+.pl-dialog { border: 0; padding: 0; margin: auto; width: min(1120px, 100vw); max-width: 100vw; max-height: 100dvh;
+    background: var(--pl-bg); border-radius: 22px; overflow: auto; }
+.pl-dialog::backdrop { background: rgba(0, 0, 0, .55); backdrop-filter: blur(6px); }
+.pl-wrap { display: flex; flex-direction: column; gap: 14px; padding: 20px max(16px, env(safe-area-inset-left, 0px)) 28px max(16px, env(safe-area-inset-right, 0px)); }
+.pl-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.pl-head h2 { font-size: clamp(24px, 3.4vw, 34px); letter-spacing: -.02em; font-weight: 700; line-height: 1.15; margin: 0; }
+.pl-lede { color: var(--pl-sub); margin: 6px 0 0; max-width: 64ch; font-size: 15px; line-height: 1.5; }
+.pl-root .pl-close { flex: 0 0 auto; width: 36px; height: 36px; padding: 0; font-size: 16px; }
+.pl-card { background: var(--pl-card); border-radius: 18px; padding: 16px; min-width: 0; }
+.pl-card h3 { font-size: 15px; margin: 0 0 8px; font-weight: 600; }
+.pl-stages { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.pl-root .stage { flex: 0 0 auto; font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--pl-sub);
+    padding: 6px 10px; border-radius: 980px; cursor: pointer; white-space: nowrap; }
+.pl-root .stage[aria-pressed="true"] { background: var(--pl-ink); color: #fff; }
+.pl-caption { min-height: 3em; font-size: 15px; margin: 6px 2px 0; line-height: 1.5; }
+.pl-caption b { color: var(--pl-accent); }
+.pl-grid2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+@media (max-width: 760px) {
+    .pl-grid2 { grid-template-columns: 1fr; }
+    .pl-dialog { border-radius: 0; height: 100dvh; }
+}
+.pl-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.pl-root .badge { font-size: 12px; padding: 3px 9px; border-radius: 980px; background: var(--pl-bg); color: var(--pl-sub); }
+.pl-root .badge.ok { color: var(--ok); }
+.pl-root .badge.bad { color: var(--bad); font-weight: 600; }
+.pl-log { font-family: var(--pl-mono); font-size: 12px; height: 230px; overflow: auto; background: var(--pl-bg); border-radius: 10px;
+    padding: 8px; margin: 0; white-space: pre; font-variant-numeric: tabular-nums; }
+.pl-log .bad { color: var(--bad); } .pl-log .on { color: var(--pump); } .pl-log .off { color: var(--pl-sub); }
+.pl-runs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; font-size: 12px; color: var(--pl-sub); align-items: center; }
+.pl-root .run { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-weight: 700; color: #fff; }
+.pl-foot { font-size: 12px; color: var(--pl-sub); }
+.pl-root canvas { width: 100%; display: block; }
+.pl-tip { position: fixed; pointer-events: none; background: var(--pl-ink); color: #fff; font-size: 12px; line-height: 1.45; padding: 6px 9px;
+    border-radius: 8px; max-width: 260px; z-index: 2000; opacity: 0; transition: opacity .12s; font-family: var(--pl-font); }
+
+/* ---------- SVG ---------- */
+.pl-svgbox { overflow-x: auto; }
+.pl-root svg { display: block; width: 100%; height: auto; min-width: 640px; }
+.pl-root svg text { fill: var(--pl-ink); font-family: var(--pl-font); font-size: 13px; }
+.pl-root svg .small { font-size: 11px; fill: var(--pl-sub); }
+.pl-root svg .box { fill: var(--pl-bg); stroke: var(--pl-line); stroke-width: 1.2; }
+.pl-root svg .lockbox { fill: var(--pl-ink); }
+.pl-root svg .lockbox-t { fill: #fff; font-weight: 600; }
+.pl-root svg .beam-pump { stroke: var(--pump); stroke-width: 5; opacity: .18; fill: none; stroke-linecap: round; }
+.pl-root svg .beam-probe { stroke: var(--probe); stroke-width: 5; opacity: .22; fill: none; stroke-linecap: round; }
+.pl-root svg .wire { stroke: var(--wire); stroke-width: 2; fill: none; stroke-linejoin: miter; }
+.pl-root svg .wire.hi { stroke: var(--elec); stroke-width: 4; }
+.pl-root svg .bnc { fill: var(--pl-card); stroke: var(--wire); stroke-width: 1.5; }
+.pl-root svg .grp { transition: opacity .3s; }
+.pl-root svg.focus .grp { opacity: .22; }
+.pl-root svg.focus .grp.hl { opacity: 1; }
+.pl-root .pulse { filter: drop-shadow(0 0 4px currentColor); }
+@media (prefers-reduced-motion: reduce) {
+    .pl-root svg .grp { transition: none; }
+    .pl-root .pulse { filter: none; }
+}

@@ -41,6 +41,7 @@
 	<link rel="stylesheet" href="styles/header.css">
 	<link rel="stylesheet" href="styles/contactForm.css">
 	<link rel="stylesheet" href="styles/theme.css">
+	<link rel="stylesheet" href="styles/phaselock-demo.css">
 	<script type="application/ld+json">
 	{
 	 "@context": "https://schema.org",
@@ -159,10 +160,89 @@
 		<div>
 			<h1>产品概览</h1>
 			<p>
-				相位锁定装置是一种根据输入触发信号和斩波器输入信号的状态提供精确触发信号输出的设备。该装置主要应用于瞬态吸收实验中，通过将输出信号连接到光谱仪设备，可以实现每次数据采集从有泵浦光的脉冲开始，达到锁定瞬态吸收正负相位的目的。该装置配备了Type-C端口，用于供电和电脑连接，并且通过LabVIEW软件对该设备进行控制。通过对电路板的优化，使得实时信号处理的延迟低于20 ns。此外，该设备低功耗设计不仅最大程度地减少了热量的产生，而且显著提高了其使用寿命和可靠性。<br>
-				<img class="phase-lock-diagram-pic" src="images/Phase-Lock-Device-diagram.PNG" alt="Phase lock device applicated in transient absorption experiments">
-				<span class="application-pic-title">相位锁定装置的输入与输出</span>
+				相位锁定装置是一种根据输入触发信号和斩波器输入信号的状态提供精确触发信号输出的设备。该装置主要应用于瞬态吸收实验中，通过将输出信号连接到光谱仪设备，可以实现每次数据采集从有泵浦光的脉冲开始，达到锁定瞬态吸收正负相位的目的。该装置配备了Type-C端口，用于供电和电脑连接，并且通过LabVIEW软件对该设备进行控制。通过对电路板的优化，使得实时信号处理的延迟低于20 ns。此外，该设备低功耗设计不仅最大程度地减少了热量的产生，而且显著提高了其使用寿命和可靠性。
 			</p>
+			<figure class="pl-root pl-figure" id="how-it-works">
+				<div class="pl-figure-head">
+					<span class="pl-eyebrow" data-i18n="figEyebrow">互动演示</span>
+					<button type="button" class="pl-btn pl-primary pl-open" data-i18n="openFull">展开完整演示 ▶</button>
+				</div>
+				<div class="pl-svgbox" id="pl-scene-home">
+    <svg id="scene" viewBox="0 44 1000 372" role="img" aria-labelledby="pl-scene-title"><title id="pl-scene-title" data-i18n="figCap">相位锁定装置的输入与输出：激光 TRIG 与斩波 REF 输入盒子，OUT 触发相机。悬停或点击器件查看说明。</title>
+      <!-- optics -->
+      <g class="grp" id="g-laser" data-tip="tipLaser">
+        <rect class="box" x="20" y="62" width="120" height="56" rx="10"/>
+        <text x="80" y="88" text-anchor="middle" font-weight="600">fs Laser</text>
+        <text x="80" y="106" text-anchor="middle" class="small" data-i18n="repLbl">重复频率 f</text>
+        <line x1="140" y1="90" x2="200" y2="90" class="beam-probe" style="stroke:var(--sig)"/>
+        <rect x="192" y="80" width="16" height="20" fill="var(--sub)" opacity=".5" transform="rotate(45 200 90)"/>
+        <text x="200" y="66" text-anchor="middle" class="small">BS</text>
+      </g>
+      <g class="grp" id="g-pump">
+        <path id="p-pump" d="M200 90 H600 L650 192" class="beam-pump"/>
+        <text x="470" y="80" class="small" data-i18n="pump">泵浦 pump</text>
+        <rect x="594" y="82" width="12" height="16" fill="var(--sub)" opacity=".5" transform="rotate(20 600 90)"/>
+      </g>
+      <g class="grp" id="g-probe">
+        <path id="p-probe" d="M200 90 V200 H770" class="beam-probe"/>
+        <text x="300" y="218" class="small" data-i18n="probe">探测 probe（白光）</text>
+      </g>
+      <g class="grp" id="g-chopper" data-tip="tipChopper">
+        <g id="wheel" transform="translate(330 118)">
+          <circle r="34" fill="none" stroke="var(--line)"/>
+          <path id="blades" fill="var(--sub)" opacity=".75"/>
+          <circle r="4" fill="var(--sub)"/>
+        </g>
+        <text x="330" y="172" text-anchor="middle" class="small" data-i18n="chopper">斩波器 f/2</text>
+      </g>
+      <g class="grp" id="g-sample" data-tip="tipSample">
+        <circle cx="650" cy="200" r="12" fill="var(--sig)" opacity=".25" stroke="var(--sig)"/>
+        <text x="650" y="236" text-anchor="middle" class="small" data-i18n="sample">样品</text>
+      </g>
+      <g class="grp" id="g-camera" data-tip="tipCamera">
+        <rect class="box" id="cambox" x="770" y="172" width="120" height="58" rx="10"/>
+        <text x="830" y="197" text-anchor="middle" font-weight="600" data-i18n="camera">光谱仪 + 相机</text>
+        <text x="830" y="215" text-anchor="middle" class="small" id="camstate">—</text>
+        <rect class="box" x="890" y="322" width="96" height="50" rx="10"/>
+        <text x="938" y="352" text-anchor="middle" font-weight="600">PC</text>
+        <path id="w-data" d="M890 205 H938 V322" class="wire"/>
+      </g>
+      <!-- electronics -->
+      <g class="grp" id="g-trig" data-tip="tipTrig">
+        <path id="w-laser" d="M80 118 V330 H420" class="wire"/>
+        <text x="96" y="322" class="small" data-i18n="wLaser">激光触发 TRIG（BNC 2–5 V）</text>
+      </g>
+      <g class="grp" id="g-ref" data-tip="tipRef">
+        <path id="w-chop" d="M330 152 V362 H420" class="wire"/>
+        <text x="340" y="354" class="small" data-i18n="wChop">斩波 REF</text>
+      </g>
+      <g class="grp" id="g-box" data-tip="tipBox">
+        <rect class="lockbox" x="420" y="306" width="180" height="76" rx="14"/>
+        <text x="510" y="336" text-anchor="middle" class="lockbox-t">Phase Lock Box</text>
+        <text x="510" y="356" text-anchor="middle" class="lockbox-t small" style="fill:var(--card);opacity:.7" data-i18n="boxSub">延迟 ≤ 20 ns</text>
+        <circle id="armled" cx="582" cy="322" r="5" fill="var(--wire)"/>
+        <path id="w-usb" d="M510 382 V405 H938 V372" class="wire" stroke-dasharray="4 4"/>
+        <text x="700" y="400" class="small">Type-C · LabVIEW sub-VI</text>
+      </g>
+      <g class="grp" id="g-out" data-tip="tipOut">
+        <path id="w-out" d="M600 344 H830 V230" class="wire"/>
+        <text x="640" y="336" class="small" data-i18n="wOut">相机触发 OUT（5 V）</text>
+      </g>
+      <g id="bncs">
+        <circle class="bnc" cx="420" cy="330" r="4"/><circle class="bnc" cx="420" cy="362" r="4"/><circle class="bnc" cx="600" cy="344" r="4"/>
+        <circle class="bnc" cx="80" cy="118" r="4"/><circle class="bnc" cx="330" cy="152" r="4"/><circle class="bnc" cx="830" cy="230" r="4"/>
+      </g>
+      <g id="legend" transform="translate(700 56)">
+        <path d="M0 22 L4 21.6 L7 18 L9 10 L10 6 L11 10 L13 18 L16 21.6 L20 22" fill="var(--probe)" fill-opacity=".6" stroke="var(--probe)"/>
+        <text x="28" y="20" class="small" data-i18n="legOpt">光信号：飞秒脉冲（高斯包络）</text>
+        <path d="M0 50 H5 V38 H13 V50 H20" fill="none" stroke="var(--elec)" stroke-width="2"/>
+        <text x="28" y="48" class="small" data-i18n="legEle">电信号：TTL 电平（0 / 5 V）</text>
+      </g>
+      <g id="pulses"></g>
+    </svg>
+				</div>
+				<figcaption class="pl-figcap" data-i18n="figCap">相位锁定装置的输入与输出：激光 TRIG 与斩波 REF 输入盒子，OUT 触发相机。悬停或点击器件查看说明。</figcaption>
+			</figure>
 			<h1>应用领域</h1>
 			<p>
 				相位锁定装置非常适用于瞬态吸收光谱和其它基于泵浦探测技术的实验，包括二维电子光谱（2D ES）和瞬态吸收成像（TAM）。它能够有效区分探测光谱中对应的有无泵浦光脉冲的情况，实现瞬态吸收信号的相位锁定。此外，我们提供LabVIEW子VI，方便地与您现有的LabVIEW控制软件集成，增强了在各种实验设置中的通用性。<br>
@@ -213,6 +293,52 @@
 		
 		</div>
 	</div>
+	<dialog class="pl-root pl-dialog" id="pl-dialog" aria-labelledby="pl-title">
+		<div class="pl-wrap">
+			<div class="pl-head">
+				<div>
+					<h2 id="pl-title" data-i18n="title">锁相盒子工作原理</h2>
+					<p class="pl-lede" data-i18n="lede">斩波器让泵浦光一开一关，锁相盒子保证相机采集的第一帧永远是“有泵浦”，差减得到 ΔA，再用时间戳检查有没有丢帧。</p>
+				</div>
+				<button type="button" class="pl-btn pl-close" id="pl-close" aria-label="关闭">✕</button>
+			</div>
+			<div class="pl-card">
+				<div class="pl-stages" id="stages" role="toolbar"></div>
+				<div class="pl-caption" id="caption"></div>
+				<div class="pl-svgbox" id="pl-scene-slot"></div>
+				<div class="pl-controls">
+					<button type="button" class="pl-btn pl-primary" id="play">暂停</button>
+					<button type="button" class="pl-btn" id="step" data-i18n="step">单步 ▶|</button>
+					<button type="button" class="pl-btn" id="restart" data-i18n="restart">重新开始采集</button>
+					<button type="button" class="pl-btn on" id="lock">锁相：开</button>
+					<button type="button" class="pl-btn on" id="tscheck">时间戳校验：开</button>
+					<button type="button" class="pl-btn" id="drop" data-i18n="drop">注入丢帧</button>
+					<label><span data-i18n="speed">速度</span>
+						<select id="speed"><option value=".35">0.35×</option><option value=".7" selected>0.7×</option><option value="1.4">1.4×</option><option value="3">3×</option></select></label>
+					<label><span data-i18n="rate">激光</span>
+						<select id="rate"><option value="1">1 kHz</option><option value="10">10 kHz</option><option value="100">100 kHz</option><option value="200">200 kHz</option></select></label>
+				</div>
+			</div>
+			<div class="pl-card" id="c-timing">
+				<h3 data-i18n="timing">脉冲时序</h3>
+				<div class="pl-svgbox"><svg id="timing" viewBox="0 0 1000 270" role="img" aria-label="timing"></svg></div>
+			</div>
+			<div class="pl-grid2">
+				<div class="pl-card" id="c-spec">
+					<h3 data-i18n="spec">光谱与 ΔA</h3>
+					<div class="pl-badges" id="badges"></div>
+					<canvas id="cv" width="640" height="420" aria-label="spectra"></canvas>
+				</div>
+				<div class="pl-card" id="c-log">
+					<h3 data-i18n="logT">帧记录（时间戳校验）</h3>
+					<pre class="pl-log" id="log"></pre>
+					<div class="pl-runs" id="runs"></div>
+				</div>
+			</div>
+			<p class="pl-foot" data-i18n="foot">示意动画：光谱与噪声为模拟数据。器件参数取自产品页：触发延迟 ≤ 20 ns，激光频率 ≤ 200 kHz，BNC 输入 2–5 V，输出 5 V，Type-C 供电与控制，LabVIEW sub-VI。</p>
+		</div>
+	</dialog>
+	<div class="pl-tip pl-root" id="tip"></div>
 	<footer>
 		<p>联系我们：<a href="mailto:info@pulsearspec.com">info@pulsearspec.com</a></p>
     	<p><a href="#">回到顶部</a></p>
@@ -222,5 +348,6 @@
 	</footer>
     <script src="script/script.js"></script>
 	<script src="script/phase-lock.js"></script>
+	<script src="script/phaselock-demo.js"></script>
 </body>
 </html>
