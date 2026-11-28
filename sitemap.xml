@@ -66,7 +66,18 @@
 	</url>
 	<url>
 		<loc>https://pulsearspec.com/tool.html</loc>
-		<lastmod>2026-11-27</lastmod>
-		<priority>0.50</priority>
+		<lastmod>2026-11-28</lastmod>
+		<priority>0.70</priority>
+		<xhtml:link rel="alternate" hreflang="en" href="https://pulsearspec.com/tool.html"/>
+		<xhtml:link rel="alternate" hreflang="zh-CN" href="https://pulsearspec.com/tool-cn.html"/>
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://pulsearspec.com/tool.html"/>
+	</url>
+	<url>
+		<loc>https://pulsearspec.com/tool-cn.html</loc>
+		<lastmod>2026-11-28</lastmod>
+		<priority>0.70</priority>
+		<xhtml:link rel="alternate" hreflang="en" href="https://pulsearspec.com/tool.html"/>
+		<xhtml:link rel="alternate" hreflang="zh-CN" href="https://pulsearspec.com/tool-cn.html"/>
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://pulsearspec.com/tool.html"/>
 	</url>
 </urlset>

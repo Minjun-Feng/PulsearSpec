@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-G1J0CQKZN8"></script>
+	<script>
+	  window.dataLayer = window.dataLayer || [];
+	  function gtag(){dataLayer.push(arguments);}
+	  gtag('js', new Date());
+	  gtag('config', 'G-G1J0CQKZN8');
+	</script>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>瞬态吸收（TA）数据在线处理工具 免费 | 脉光谱 PulsearSpec 数据工坊</title>
+	<meta name="description" content="免费的瞬态吸收（TA）数据在线处理工具：在浏览器中打开 CSV 文件，绘制 ΔA 二维图、光谱和动力学曲线，支持时间零点平移、背景扣除，导出 CSV、PNG、SVG。无需安装，数据不上传。">
+	<meta name="keywords" content="瞬态吸收,TA数据处理,瞬态吸收光谱,在线工具,飞秒瞬态吸收,动力学曲线,数据可视化,脉光谱">
+	<meta name="dc.title" content="瞬态吸收（TA）数据在线处理工具 免费 | 脉光谱 PulsearSpec 数据工坊">
+	<meta name="dc.description" content="免费的瞬态吸收（TA）数据在线处理工具：在浏览器中打开 CSV 文件，绘制 ΔA 二维图、光谱和动力学曲线，支持时间零点平移、背景扣除，导出 CSV、PNG、SVG。无需安装，数据不上传。">
+	<meta name="dc.relation" content="https://pulsearspec.com/tool-cn.html">
+	<meta name="dc.source" content="https://pulsearspec.com/tool-cn.html">
+	<meta name="dc.language" content="zh_CN">
+	<meta name="robots" content="index, follow">
+	<meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+	<meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="免费的瞬态吸收（TA）数据在线处理工具 | 脉光谱">
+	<meta property="og:description" content="在浏览器里看 TA 数据：二维图、光谱、动力学，一键导出。免费，无需安装，数据不离开你的电脑。">
+	<meta property="og:url" content="https://pulsearspec.com/tool-cn.html">
+	<meta property="og:image" content="https://pulsearspec.com/images/logo.png">
+	<link rel="canonical" href="https://pulsearspec.com/tool-cn.html">
+	<link rel="alternate" hreflang="en" href="https://pulsearspec.com/tool.html">
+	<link rel="alternate" hreflang="zh-CN" href="https://pulsearspec.com/tool-cn.html">
+	<link rel="alternate" hreflang="x-default" href="https://pulsearspec.com/tool.html">
+	<link rel="icon" type="image/x-icon" href="images/favicon.ico">
+	<link rel="stylesheet" href="styles/tool.css">
+	<script src="https://cdn.plot.ly/plotly-4.3.0.min.js" charset="utf-8"></script>
+	<script type="application/ld+json">
+	{
+	 "@context": "https://schema.org",
+	 "@graph": [
+	  {
+	   "@type": "WebApplication",
+	   "name": "PulsearSpec 数据工坊",
+	   "alternateName": "瞬态吸收（TA）数据在线处理工具",
+	   "description": "免费的瞬态吸收（TA）数据在线处理工具：在浏览器中打开 CSV 文件，绘制 ΔA 二维图、光谱和动力学曲线，支持时间零点平移、背景扣除，导出 CSV、PNG、SVG。无需安装，数据不上传。",
+	   "url": "https://pulsearspec.com/tool-cn.html",
+	   "inLanguage": "zh-CN",
+	   "applicationCategory": "ScientificApplication",
+	   "operatingSystem": "Any (web browser)",
+	   "isAccessibleForFree": true,
+	   "featureList": ["ΔA 二维图（热图或等高线）", "光谱与动力学切片", "时间零点平移", "背景扣除", "可调色标", "导出 CSV、PNG、SVG"],
+	   "offers": {
+	    "@type": "Offer",
+	    "price": "0",
+	    "priceCurrency": "CNY"
+	   },
+	   "publisher": {
+	    "@type": "Organization",
+	    "name": "佛山市脉光谱科技有限公司",
+	    "url": "https://pulsearspec.com/index-cn.html"
+	   }
+	  }
+	 ]
+	}
+	</script>
+</head>
+<body>
+	<header class="tbar">
+		<a class="brand" href="index-cn.html"><img src="images/logo.png" alt="脉光谱 PulsearSpec 标志"><span>PulsearSpec</span></a>
+		<nav>
+			<a href="index-cn.html">Pulsar 瞬态吸收</a>
+			<a href="software-cn.html">软件</a>
+			<a href="tool.html" lang="en">English</a>
+		</nav>
+	</header>
+
+	<main>
+		<section class="intro">
+			<h1>免费的瞬态吸收（TA）数据在线处理工具</h1>
+			<p>在浏览器里直接看 TA 数据：ΔA 二维图、光谱、动力学曲线，时间零点平移、背景扣除，一键导出。无需安装，无需注册。文件只在你自己的电脑上读取，不会上传。</p>
+		</section>
+
+		<section class="card toolbar">
+			<div class="row">
+				<button class="btn primary" id="openBtn">打开数据文件</button>
+				<input type="file" id="fileInput" accept=".csv,.txt,.dat,.tsv,text/csv,text/plain" hidden>
+				<button class="btn" id="exampleBtn">加载示例</button>
+				<span class="file-meta"><b id="fileName">Example_MAPbI3.csv</b> · <span id="fileInfo"></span></span>
+				<span class="file-meta">也可以把文件拖到页面上</span>
+			</div>
+			<div class="row">
+				<span class="label">二维图</span>
+				<label class="ctl">样式 <select id="mapStyle"><option value="heatmap">热图</option><option value="contour">等高线</option></select></label>
+				<label class="ctl">配色 <select id="cmap"><option value="RdBu">红 / 蓝</option><option value="Jet">Jet</option><option value="Viridis">Viridis</option><option value="Portland">Portland</option></select></label>
+				<label class="ctl"><input type="checkbox" id="symZ" checked> 以 0 为中心对称</label>
+				<label class="ctl">下限 <input type="number" id="zmin" step="any" placeholder="自动"></label>
+				<label class="ctl">上限 <input type="number" id="zmax" step="any" placeholder="自动"></label>
+				<label class="ctl">延时坐标 <button class="btn sm" id="mapLogBtn">log</button></label>
+			</div>
+			<div class="row">
+				<span class="label">数据处理</span>
+				<label class="ctl">时间零点 <input type="number" id="t0" step="any" value="0"> ps</label>
+				<label class="ctl"><input type="checkbox" id="bgOn"> 扣除背景（取 <input type="number" id="bgCut" step="any" value="-1"> ps 之前的平均值）</label>
+				<button class="btn sm" id="transposeBtn" title="如果第一行是波长、第一列是延时，点这里">交换坐标轴</button>
+				<button class="btn sm" id="exportMatrix">↓ 导出处理后的矩阵 CSV</button>
+			</div>
+		</section>
+
+		<div class="grid">
+			<section class="card">
+				<div class="plot-head">
+					<span class="hint">点击二维图选择波长和延时。当前：<span class="sel" id="selInfo"></span></span>
+					<span class="spacer"></span>
+					<button class="btn sm" data-img="mapPlot:png">PNG</button>
+					<button class="btn sm" data-img="mapPlot:svg">SVG</button>
+				</div>
+				<div id="mapPlot"></div>
+			</section>
+			<div class="side">
+				<section class="card">
+					<div class="plot-head">
+						<button class="btn sm" id="specAdd">+ 保留曲线</button>
+						<button class="btn sm" id="specClear">清除</button>
+						<button class="btn sm" id="specCopy">复制</button>
+						<button class="btn sm" id="specCsv">CSV</button>
+						<span class="spacer"></span>
+						<button class="btn sm" data-img="specPlot:png">PNG</button>
+						<button class="btn sm" data-img="specPlot:svg">SVG</button>
+					</div>
+					<div id="specPlot"></div>
+				</section>
+				<section class="card">
+					<div class="plot-head">
+						<button class="btn sm" id="kinAdd">+ 保留曲线</button>
+						<button class="btn sm" id="kinClear">清除</button>
+						<button class="btn sm" id="kinCopy">复制</button>
+						<button class="btn sm" id="kinCsv">CSV</button>
+						<label class="ctl">延时坐标 <button class="btn sm" id="kinLogBtn">log</button></label>
+						<span class="spacer"></span>
+						<button class="btn sm" data-img="kinPlot:png">PNG</button>
+						<button class="btn sm" data-img="kinPlot:svg">SVG</button>
+					</div>
+					<div id="kinPlot"></div>
+				</section>
+			</div>
+		</div>
+
+		<section class="help">
+			<div class="card">
+				<h2>文件格式</h2>
+				<p>纯文本矩阵，用逗号、Tab、分号或空格分隔都可以：</p>
+				<pre>0,     -1.0,  0.1,  1.0,  10 ...   ← 延时 (ps)
+450,   0.00, -2.1, -1.8, -0.9 ...
+451,   0.00, -2.3, -1.9, -1.0 ...
+↑ 波长 (nm)，后面是 ΔA 数据</pre>
+				<p>左上角第一个数会被忽略。以 <code>file info</code> 开头的行及其后面的内容会被跳过。如果你的文件第一行是波长，点<b>交换坐标轴</b>。</p>
+				<p><a href="data/Example_MAPbI3.csv" download>下载示例文件</a>（MAPbI<sub>3</sub> 钙钛矿薄膜）</p>
+			</div>
+			<div class="card">
+				<h2>使用方法</h2>
+				<ul>
+					<li>点击二维图上任意一点，右侧显示该延时的光谱和该波长的动力学曲线。</li>
+					<li><b>+ 保留曲线</b>把当前曲线留在图上，方便比较不同延时或波长。</li>
+					<li><b>复制</b>得到一个表格，可以直接粘贴到 Excel 或 Origin；<b>CSV</b> 保存为文件。</li>
+					<li>用<b>时间零点</b>平移延时轴的零点；勾选<b>扣除背景</b>去掉泵浦光到达之前的信号。</li>
+					<li>PNG 和 SVG 可以直接保存图片，用于组会 PPT 或论文。</li>
+				</ul>
+			</div>
+			<div class="card">
+				<h2>引用本工具</h2>
+				<p>如果这个工具对你的工作有帮助，可以这样注明：</p>
+				<div class="cite" id="citeText">PulsearSpec 数据工坊（免费在线 TA 数据查看器），https://pulsearspec.com/tool-cn.html</div>
+				<button class="btn sm" id="citeCopy">复制引用</button>
+				<p style="margin-top:12px">有问题或想要新功能？请写信到 <a href="mailto:info@pulsearspec.com">info@pulsearspec.com</a>。</p>
+			</div>
+		</section>
+
+		<section class="card cta">
+			<p>本工具由脉光谱开发。想自己测瞬态吸收？欢迎了解我们的 <b>Pulsar</b> 瞬态吸收光谱仪。</p>
+			<a class="btn primary" href="index-cn.html">了解 Pulsar</a>
+		</section>
+	</main>
+
+	<footer>
+		<p>联系我们：<a href="mailto:info@pulsearspec.com">info@pulsearspec.com</a></p>
+		<p>&copy; 2023&ndash;2026 佛山市脉光谱科技有限公司</p>
+	</footer>
+
+	<div class="toast" id="toast" role="status" aria-live="polite"></div>
+	<div class="drop-overlay">松开鼠标即可打开数据文件</div>
+	<script src="script/ta-tool.js"></script>
+</body>
+</html>
