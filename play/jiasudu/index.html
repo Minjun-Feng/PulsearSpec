@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#1240e0" />
+<meta name="description" content="用手机自带的传感器，实时看三个方向的加速度。" />
+<title>手机加速度计</title>
+<meta property="og:title" content="手机加速度计" />
+<meta property="og:description" content="用手机自带的传感器，实时看三个方向的加速度。" />
+<meta property="og:image" content="https://pulsearspec.com/play/jiasudu/cover.jpg" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231240e0'/%3E%3Cpath d='M3 16h6l3-9 6 18 4-9h7' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E" />
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#111;--zone:#eef2ff;--acc:#1240e0;--x:#e0313b;--y:#0a9a5a;--z:#1240e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0d18;--ink:#eef;--zone:#141a30;--x:#ff6b73;--y:#3ccf8a;--z:#7f9dff}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--acc);color:#fff;padding:14px 16px}
+h1{font-weight:600;font-size:30px;line-height:1.15;margin:0}
+header p{margin:4px 0 0;font-size:14px;opacity:.9}
+main{max-width:900px;margin:auto;padding:16px}
+canvas{width:100%;height:42vh;min-height:240px;background:var(--zone);border-radius:10px;display:block}
+.vals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.v{background:var(--zone);border-radius:10px;padding:8px}
+.v b{display:block;font-weight:600;font-size:clamp(17px,5vw,26px);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v span{font-size:13px}.v small{display:block;font-size:12px;white-space:nowrap;opacity:.75}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,label.t{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--acc);background:var(--bg);color:var(--ink);font:inherit;font-weight:600}
+button.p{background:var(--acc);color:#fff}
+button:disabled{opacity:.5}
+label.t{display:inline-flex;align-items:center;gap:6px}
+#msg{margin:12px 0;font-size:15px}
+</style>
+</head>
+<body>
+<header><h1>手机加速度计</h1><p>三轴加速度实时曲线，单位 m/s²</p></header>
+<main>
+<canvas id="cv"></canvas>
+<div class="vals">
+<div class="v"><span style="color:var(--x)">x</span><b id="vx">–</b><small id="mx">峰值 –</small></div>
+<div class="v"><span style="color:var(--y)">y</span><b id="vy">–</b><small id="my">峰值 –</small></div>
+<div class="v"><span style="color:var(--z)">z</span><b id="vz">–</b><small id="mz">峰值 –</small></div>
+<div class="v"><span>|a|</span><b id="vm">–</b><small id="hz">– Hz</small></div>
+</div>
+<div class="row">
+<button id="go" class="p">开始</button>
+<button id="ps" disabled>暂停</button>
+<button id="rs">清零峰值</button>
+<label class="t"><input type="checkbox" id="g" checked> 含重力</label>
+<button id="cp">复制 CSV</button>
+</div>
+<p id="msg" role="status">用手机打开，点“开始”。如果弹出询问，请选“允许”。数据只留在你的手机上。</p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),ctx=cv.getContext('2d'),N=600;
+let buf=[],paused=false,running=false,last=0,cnt=0,t0=0,peak=[0,0,0],log=[];
+function draw(){
+  const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1,W=Math.round(w*d),H=Math.round(h*d);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+  const css=getComputedStyle(document.documentElement);
+  let m=2;for(const p of buf)for(let k=0;k<3;k++)m=Math.max(m,Math.abs(p[k]));m=Math.ceil(m*1.1);
+  ctx.strokeStyle='rgba(128,128,128,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();
+  ctx.fillStyle='rgba(128,128,128,.9)';ctx.font='13px system-ui,sans-serif';ctx.fillText('+'+m,6,16);ctx.fillText('−'+m,6,h-6);
+  ['--x','--y','--z'].forEach((c,k)=>{ctx.strokeStyle=css.getPropertyValue(c);ctx.lineWidth=2;ctx.beginPath();
+    buf.forEach((p,i)=>{const x=w-(buf.length-1-i)*w/(N-1),y=h/2-p[k]/m*(h/2-8);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()});
+}
+new ResizeObserver(draw).observe(cv);
+function on(e){
+  if(paused)return;
+  const a=$('g').checked?e.accelerationIncludingGravity:e.acceleration;
+  if(!a||a.x==null)return;
+  const p=[a.x,a.y,a.z];last=performance.now();cnt++;
+  buf.push(p);if(buf.length>N)buf.shift();
+  const t=((last-t0)/1000).toFixed(3);log.push(t+','+p.map(v=>v.toFixed(4)).join(','));if(log.length>20000)log.shift();
+  p.forEach((v,k)=>{if(Math.abs(v)>Math.abs(peak[k]))peak[k]=v});
+}
+function tick(){
+  if(buf.length){const p=buf[buf.length-1];['vx','vy','vz'].forEach((id,k)=>$(id).textContent=p[k].toFixed(2));
+    $('vm').textContent=Math.hypot(...p).toFixed(2);['mx','my','mz'].forEach((id,k)=>$(id).textContent='峰值 '+peak[k].toFixed(2));}
+  draw();requestAnimationFrame(tick);
+}
+setInterval(()=>{if(running){$('hz').textContent=cnt+' Hz';cnt=0}},1000);
+$('go').addEventListener('click',async()=>{
+  // iPhone 要求在点击里直接请求权限，前面不能有别的等待
+  try{
+    if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){
+      if(await DeviceMotionEvent.requestPermission()!=='granted'){
+        $('msg').textContent='没有得到允许。请完全关掉浏览器再打开这个网页，点“开始”并选“允许”。安卓手机请在浏览器的网站设置里打开“动态传感器”。';return}
+    }
+  }catch(e){$('msg').textContent='传感器在这里用不了。请用手机的 Safari 或 Chrome 打开这个网页。';return}
+  addEventListener('devicemotion',on);running=true;t0=performance.now();last=0;
+  $('go').disabled=true;$('ps').disabled=false;$('msg').textContent='正在读取…';
+  setTimeout(()=>{$('msg').textContent=last?'正在读取。手机平放时，z 的大小约为 9.8，就是重力。':'没有收到传感器数据。请用手机的 Safari 或 Chrome 打开这个网页再试。'},1200);
+});
+$('ps').addEventListener('click',()=>{paused=!paused;$('ps').textContent=paused?'继续':'暂停'});
+$('rs').addEventListener('click',()=>{peak=[0,0,0]});
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('t_s,ax,ay,az\n'+log.join('\n'));$('msg').textContent='已复制 '+log.length+' 行数据。'}catch(e){$('msg').textContent='复制失败。'}});
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
